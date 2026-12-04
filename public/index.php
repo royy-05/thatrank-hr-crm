@@ -63,6 +63,12 @@ $uri = $route;
 if (str_starts_with($uri, '/api/')) {
     $endpoint = substr($uri, 5);
 
+    // ThatRank Tasks (project management module)
+    if (str_starts_with($endpoint, 'pm/')) {
+        \App\Controllers\PmRouter::dispatch(substr($endpoint, 3));
+        exit;
+    }
+
     switch ($endpoint) {
         // Auth
         case 'auth/login':
@@ -450,6 +456,7 @@ $csrfToken = getCsrfToken();
   <meta name="theme-color" content="#1e3e62">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600;700;800&display=swap">
   <link rel="stylesheet" href="<?php echo htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8'); ?>/css/style.css?v=<?php echo filemtime(__DIR__ . '/assets/css/style.css'); ?>">
+  <link rel="stylesheet" href="<?php echo htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8'); ?>/css/tasks.css?v=<?php echo filemtime(__DIR__ . '/assets/css/tasks.css'); ?>">
   <script>
     (function(){
       var r = document.documentElement;
@@ -525,6 +532,9 @@ $csrfToken = getCsrfToken();
     </div>
     <nav id="nav">
       <button data-s="dash" class="on"><svg class="i"><use href="#i-home"/></svg>Dashboard</button>
+      <button data-s="mywork" data-tasks><svg class="i"><use href="#i-target"/></svg>My work</button>
+      <button data-s="tasks" data-tasks><svg class="i"><use href="#i-tasks"/></svg>Tasks</button>
+      <button data-s="inbox" data-tasks><svg class="i"><use href="#i-inbox"/></svg>Inbox</button>
       <button data-s="attn"><svg class="i"><use href="#i-clock"/></svg><span id="navAttnLabel">My attendance</span><svg class="i chev" viewBox="0 0 24 24" hidden><path d="m6 9 6 6 6-6"/></svg></button>
       <div class="subnav" data-for="attn" hidden>
         <button type="button" data-sub="attn" data-view="me">My attendance</button>
@@ -574,11 +584,16 @@ $csrfToken = getCsrfToken();
         <div class="sub" id="scrSub"><?php echo date('l, j F Y'); ?></div>
       </div>
       <div class="grow"></div>
-      <button class="iconbtn" aria-label="Notifications"><svg class="i"><use href="#i-bell"/></svg></button>
+      <button class="iconbtn" id="pmBell" aria-label="Inbox"><svg class="i"><use href="#i-bell"/></svg></button>
       <button class="iconbtn" id="themeBtn" aria-label="Toggle theme"><svg class="i"><use href="#i-sun"/></svg></button>
     </div>
 
     <div class="content">
+
+      <!-- ==================== THATRANK TASKS ==================== -->
+      <section class="screen" data-screen="tasks" hidden><div id="pmTasksRoot"></div></section>
+      <section class="screen" data-screen="mywork" hidden><div id="pmMyRoot"></div></section>
+      <section class="screen" data-screen="inbox" hidden><div id="pmInboxRoot"></div></section>
 
       <!-- ==================== HOME / DASHBOARD (Role-specific) ==================== -->
       <section class="screen" data-screen="dash">
@@ -2707,5 +2722,9 @@ $csrfToken = getCsrfToken();
 </div>
 
 <script src="<?php echo htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8'); ?>/js/app.js?v=<?php echo filemtime(__DIR__ . '/assets/js/app.js'); ?>"></script>
+<script src="<?php echo htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8'); ?>/vendor/sortable.min.js?v=1.15.7"></script>
+<?php foreach (['pm-core', 'pm-views', 'pm-drawer'] as $pmJs): ?>
+<script src="<?php echo htmlspecialchars($assetBase, ENT_QUOTES, 'UTF-8'); ?>/js/<?php echo $pmJs; ?>.js?v=<?php echo filemtime(__DIR__ . '/assets/js/' . $pmJs . '.js'); ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>

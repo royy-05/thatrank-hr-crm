@@ -1,5 +1,5 @@
 // public/sw.js - ThatRank HR Service Worker
-const CACHE_NAME = 'thatrank-hr-v2';
+const CACHE_NAME = 'thatrank-hr-v3';
 const STATIC_ASSETS = [
   './',
   'assets/css/style.css',
@@ -61,3 +61,45 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
+
+// ThatRank Tasks browser alerts (free Web Push).
+// The server sends an empty push; we ask the app which alert to show.
+self.addEventListener('push', (event) => {
+  const base = self.registration.scope; // ends with '/'
+  event.waitUntil(
+    fetch(base + 'api/pm/push/latest', { credentials: 'include', headers: { 'Accept': 'application/json' } })
+      .then((r) => r.json())
+      .then((data) => {
+        const item = data && data.item;
+        const title = item ? item.title : 'ThatRank Tasks';
+        return self.registration.showNotification(title, {
+          body: item && item.body ? item.body : 'You have a new update. Open ThatRank to see it.',
+          icon: 'assets/icons/icon-192.png',
+          badge: 'assets/icons/icon-192.png',
+          tag: item ? 'pm-' + item.id : 'pm-update',
+          data: { url: base + '#' + (item ? item.hash : 'inbox') }
+        });
+      })
+      .catch(() => self.registration.showNotification('ThatRank Tasks', {
+        body: 'You have a new update. Open ThatRank to see it.',
+        icon: 'assets/icons/icon-192.png',
+        data: { url: base + '#inbox' }
+      }))
+  );
+});
+
+self.addEventListener('notificationclick', (event) => {
+  event.notification.close();
+  const url = (event.notification.data && event.notification.data.url) || self.registration.scope;
+  event.waitUntil(
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((list) => {
+      for (const c of list) {
+        if (c.url.startsWith(self.registration.scope) && 'focus' in c) {
+          c.navigate(url).catch(() => {});
+          return c.focus();
+        }
+      }
+      return self.clients.openWindow(url);
+    })
+  );
+});

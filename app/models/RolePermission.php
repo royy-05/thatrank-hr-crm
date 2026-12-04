@@ -73,6 +73,13 @@ class RolePermission {
                     'approve_compoff'     => ['name' => 'Approve / Reject Comp-off', 'desc' => 'Can approve or decline comp-off requests', 'default_mgr' => 1, 'default_emp' => 0],
                 ],
             ],
+            'tasks' => [
+                'title'       => 'Tasks',
+                'description' => 'ThatRank Tasks: spaces, lists, tasks, inbox',
+                'permissions' => [
+                    'view_tasks' => ['name' => 'Use Tasks', 'desc' => 'Open Tasks, My work and Inbox, and work on tasks in member spaces', 'default_mgr' => 1, 'default_emp' => 1],
+                ],
+            ],
             'reports' => [
                 'title'       => 'Reports',
                 'description' => 'Weekly and monthly team hours reporting',
