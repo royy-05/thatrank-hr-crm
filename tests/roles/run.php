@@ -59,10 +59,10 @@ class RolesTestSuite {
         echo "--- Suite 1: Permission Catalog Integrity ---\n";
         $catalog = RolePermission::getPermissionCatalog();
 
-        $this->assert("Catalog contains exactly 13 modules", count($catalog) === 13);
+        $this->assert("Catalog contains exactly 14 modules", count($catalog) === 14);
         $expectedModules = [
             'dashboard', 'attendance', 'leave', 'community', 'finances',
-            'liveboard', 'approvals', 'reports', 'payroll', 'employees',
+            'liveboard', 'approvals', 'tasks', 'reports', 'payroll', 'employees',
             'teams', 'audit', 'settings'
         ];
         foreach ($expectedModules as $mod) {

@@ -44,7 +44,10 @@
     teams: ['Teams', 'Departments and squads'],
     roles: ['Roles & Permissions', 'Configure module access and action permissions per role'],
     settings: ['Settings', 'Rules, devices and leave'],
-    audit: ['Audit Log', 'System changes and access log']
+    audit: ['Audit Log', 'System changes and access log'],
+    tasks: ['Tasks', 'Spaces, lists and tasks'],
+    mywork: ['My work', 'Tasks assigned to you'],
+    inbox: ['Inbox', 'Assignments, mentions, comments and due dates']
   };
 
   // Helper for API fetch requests
@@ -223,6 +226,9 @@
     } else if ((s === 'people' || s === 'teams' || s === 'audit' || s === 'payroll' || s === 'roles') && !isAdmin) {
       s = 'dash';
       window.location.hash = 'dash';
+    } else if (s === 'tasks' || s === 'mywork' || s === 'inbox') {
+      // ThatRank Tasks keeps its own sub-route (list or task) without firing hashchange
+      history.replaceState(null, '', '#' + s + (target[1] ? ':' + target[1] : ''));
     } else {
       var view = s === 'attn' ? state.attendanceView : (s === 'leave' ? state.leaveView : '');
       window.location.hash = view === 'team' ? s + ':team' : s;
@@ -265,6 +271,7 @@
     if (s === 'roles') loadRoles();
     if (s === 'settings') { loadSettings(); loadActiveDevices(); }
     if (s === 'audit') loadAuditLogs();
+    if ((s === 'tasks' || s === 'mywork' || s === 'inbox') && window.PM) window.PM.show(s, target[1]);
   }
 
   function scopedTitle(s) {
@@ -341,6 +348,10 @@
       if (perms.view_leave !== undefined) {
         var btnLeave = $('button[data-s="leave"]');
         if (btnLeave) btnLeave.hidden = !perms.view_leave;
+      }
+      if (perms.view_tasks !== undefined) {
+        $$('[data-tasks]').forEach(function (el) { el.hidden = !perms.view_tasks; });
+        if ($('#pmBell')) $('#pmBell').hidden = !perms.view_tasks;
       }
     }
 
@@ -423,10 +434,15 @@
     sendHeartbeat();
     if (state.heartbeatTimer) clearInterval(state.heartbeatTimer);
     state.heartbeatTimer = setInterval(sendHeartbeat, state.heartbeatInterval || 120000);
+    if (window.PM) window.PM.refreshBadge();
   }
 
   function onSignedOut() {
     state.user = null;
+    if (window.PM) {
+      window.PM.tree = null;
+      if (window.PM.drawer) window.PM.drawer.close();
+    }
     if (state.heartbeatTimer) {
       clearInterval(state.heartbeatTimer);
       state.heartbeatTimer = null;
@@ -5433,8 +5449,17 @@
     document.documentElement.setAttribute('data-theme', savedTheme);
   }
 
+  // Shared helpers for ThatRank Tasks (public/assets/js/pm-*.js)
+  window.TR = {
+    api: api,
+    showToast: showToast,
+    showScreen: showScreen,
+    getUser: function () { return state.user; }
+  };
+
   // Run on page load
   document.addEventListener('DOMContentLoaded', function () {
+    if ($('#pmBell')) $('#pmBell').addEventListener('click', function () { showScreen('inbox'); });
     bindEvents();
     bindRoleEvents();
     initAuth();

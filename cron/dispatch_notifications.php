@@ -52,8 +52,16 @@ foreach ($items as $item) {
     $errorMsg = null;
 
     try {
+        // ThatRank Tasks alerts: email through Hostinger SMTP and free browser push
+        if ($item['event'] === 'pm_alert') {
+            $errorMsg = \App\Services\PmNotifier::deliver($item, $payload);
+            $success = $errorMsg === null;
+            $webhookUrl = null;
+        } else {
+            $webhookUrl = $_ENV['N8N_WEBHOOK_URL'] ?? null;
+        }
+
         // 1. Post to n8n webhook if URL is configured
-        $webhookUrl = $_ENV['N8N_WEBHOOK_URL'] ?? null;
         if (!empty($webhookUrl)) {
             $ch = curl_init($webhookUrl);
             curl_setopt_array($ch, [
